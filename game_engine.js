@@ -181,20 +181,31 @@ function doTermClose(){tO=false;document.getElementById('terminal').classList.re
 
 /* ===== START GAME ===== */
 document.getElementById('startBtn').addEventListener('click',function(){
-  document.getElementById('welcome').style.display='none';
-  document.getElementById('hud').style.display='flex';
-  document.getElementById('modeInd').style.display='block';
+  var w=document.getElementById('welcome');
+  var ga=document.getElementById('gameArea');
+  if(w){w.classList.add('hidden');}
+  if(ga){ga.style.display='block';}
+  var hud=document.getElementById('hud');
+  var mi=document.getElementById('modeInd');
+  if(hud) hud.style.display='flex';
+  if(mi) mi.style.display='block';
   uHUD();
   tlog('Welcome to NexusShield Terminal','to');
   tlog('Type "help" for commands or swipe up for controls','ti');
+  tlog('Tap any card on the website to damage it!','ti');
   save();
 });
 
 /* ===== AUTO-START ===== */
 if(localStorage.getItem('f5r_st')){
-  document.getElementById('welcome').style.display='none';
-  document.getElementById('hud').style.display='flex';
-  document.getElementById('modeInd').style.display='block';
+  var w=document.getElementById('welcome');
+  var ga=document.getElementById('gameArea');
+  if(w){w.classList.add('hidden');}
+  if(ga){ga.style.display='block';}
+  var hud=document.getElementById('hud');
+  var mi=document.getElementById('modeInd');
+  if(hud) hud.style.display='flex';
+  if(mi) mi.style.display='block';
   uHUD();
 }
 
