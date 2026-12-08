@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>F5 to Reload — NexusShield</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="game_css.css">
+</head>
+<body>
+  <!-- WELCOME SCREEN -->
+  <div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-title">F5 TO RELOAD</div>
+    <div class="welcome-quote">"I built this company from a terminal and a stubborn refusal to accept that things should stay working."</div>
+    <div class="welcome-founder">— Andy, Founder &amp; Chief Dismantler</div>
+    <button class="welcome-start" onclick="startGame()">Launch Game</button>
+    <div class="welcome-instructions">
+      Tap elements to break them<br>
+      Swipe up for phone &amp; terminal<br>
+      Commands: destroy, restore, deploy, scan, status
+    </div>
+  </div>
+
+  <!-- GAME UI OVERLAY -->
+  <div id="game-ui" style="display:none;">
+    <!-- HUD -->
+    <div class="hud-top">
+      <div>
+        <div class="hud-level">LVL <span id="hudLevel">1</span></div>
+        <div class="hud-xp">
+          <div class="hud-xp-bar"><div class="hud-xp-fill" id="hudXPBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="hud-company">NEXUSSIELD</div>
+      <div class="hud-uptime" id="hudUptime">100% UP</div>
+    </div>
+
+    <!-- Mode indicator -->
+    <div class="mode-indicator phone-mode" id="modeIndicator">📱 PHONE</div>
+
+    <!-- Phone overlay -->
+    <div class="phone-overlay" id="phoneOverlay">
+      <div class="phone-handle" onclick="closePhone()"></div>
+      <div class="phone-content">
+        <div class="phone-title">NexusShield Phone</div>
+        <div class="phone-grid">
+          <button class="phone-btn" onclick="window.game.phoneAction('font')">
+            <div class="phone-btn-icon">🔤</div>
+            Fonts
+            <span class="phone-btn-label">Size, weight</span>
+          </button>
+          <button class="phone-btn" onclick="window.game.phoneAction('color')">
+            <div class="phone-btn-icon">🎨</div>
+            Colors
+            <span class="phone-btn-label">Theme, contrast</span>
+          </button>
+          <button class="phone-btn" onclick="window.game.phoneAction('layout')">
+            <div class="phone-btn-icon">📐</div>
+            Layout
+            <span class="phone-btn-label">Indents, spacing</span>
+          </button>
+          <button class="phone-btn" onclick="window.game.phoneAction('break')">
+            <div class="phone-btn-icon">💥</div>
+            Break
+            <span class="phone-btn-label">Tap to destroy</span>
+          </button>
+        </div>
+        <div class="phone-command-log">
+          <div class="phone-log-title">Phone Log</div>
+          <div id="phoneLogEntries"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal overlay -->
+    <div class="terminal-overlay" id="terminalOverlay">
+      <div class="terminal-header">
+        <div class="terminal-title">Terminal</div>
+        <button class="terminal-close" onclick="closeTerminal()">×</button>
+      </div>
+      <div class="terminal-body" id="terminalBody">
+        <div class="terminal-line">NexusShield Terminal v0</div>
+        <div class="terminal-line warning">Type 'help' for commands</div>
+        <div class="terminal-line info">Connected: Phone = True | Level = 1</div>
+      </div>
+      <div class="terminal-input-line">
+        <span class="terminal-prompt">NexusShield></span>
+        <input type="text" class="terminal-input" id="terminalInput" placeholder="Type command..." autocomplete="off">
+      </div>
+    </div>
+
+    <!-- Connection bar -->
+    <div class="connection-bar" id="connectionBar">
+      <div class="spinner"></div>
+      <span>PHONE ↔ TERMINAL CONNECTED</span>
+    </div>
+  </div>
+
+  <script src="game_engine.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('f5_reload_started')) {
+        startGame();
+      }
+    });
+    function startGame() {
+      document.getElementById('welcomeScreen').style.display = 'none';
+      if (!window.game) window.game = new F5Game();
+    }
+    function closePhone() { window.game?.closePhone(); }
+    function closeTerminal() { window.game?.closeTerminal(); }
+  </script>
+</body>
+</html>
