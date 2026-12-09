@@ -234,6 +234,11 @@ function doTerm(){tO=true;pO=false;document.getElementById('terminal').style.dis
 function closeT(){doTermClose();}
 function doTermClose(){tO=false;document.getElementById('terminal').style.transform='translateY(100%)';setTimeout(function(){document.getElementById('terminal').style.display='none';},250);}
 
+// Add bounty hunter script after game engine
+var bhScript=document.createElement('script');
+bhScript.src='bounty_hunter.js';
+document.body.appendChild(bhScript);
+
 // START GAME
 document.getElementById('startBtn').addEventListener('click',function(){
   document.getElementById('welcome').style.display='none';
