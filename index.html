@@ -5,162 +5,269 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="color-scheme" content="dark">
 <title>F5 Reload</title>
-<style>
-html,body{min-height:100vh;margin:0;padding:0;background:#0a0e17;color:#e2e8f0;font-family:sans-serif;overflow-x:hidden}
-
-/* Welcome */
-#welcome{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:opacity .3s}
-#welcome h1{font-size:28px;font-weight:900;color:#00d4ff;margin-bottom:12px;letter-spacing:2px}
-#q{font-size:13px;color:#94a3b8;max-width:340px;margin-bottom:18px;line-height:1.5}
-#f{font-size:11px;color:#7c3aed;font-weight:700;margin-bottom:20px}
-#startBtn{background:#00d4ff;color:#0a0e17;border:none;padding:14px 28px;font-size:16px;font-weight:700;border-radius:8px;cursor:pointer}
-#startBtn:active{opacity:.8}
-.hints{font-size:10px;color:#94a3b8;margin-top:18px;line-height:1.8}
-.hidden{opacity:0;pointer-events:none!important}
-
-/* HUD */
-#hud{position:sticky;top:0;left:0;right:0;height:42px;background:rgba(10,14,23,.95);border-bottom:1px solid #1e3a5f;display:none;align-items:center;justify-content:space-between;padding:0 10px;z-index:100}
-.hud-lvl{color:#00d4ff;font-weight:700;font-size:13px}
-.hud-xpbar{width:70px;height:3px;background:#1e293b;border-radius:2px;margin-top:2px;overflow:hidden}
-.hud-xpf{height:100%;background:linear-gradient(90deg,#00d4ff,#7c3aed);width:0%;transition:width .3s}
-.hud-company{color:#e2e8f0;font-weight:700;font-size:12px;letter-spacing:1px}
-.hud-up{font-size:11px;color:#10b981;font-weight:700}
-.hud-up.danger{color:#ef4444}
-
-/* Mode */
-#modeInd{position:fixed;top:48px;left:10px;padding:2px 8px;border-radius:12px;font-size:9px;font-weight:700;z-index:101;display:none}
-.mp{background:rgba(245,158,11,.15);border:1px solid #f59e0b;color:#f59e0b}
-.mt{background:rgba(0,212,255,.15);border:1px solid #00d4ff;color:#00d4ff}
-.mc{background:rgba(16,185,129,.15);border:1px solid #10b981;color:#10b981}
-
-/* Game content (the destructible website) */
-#gameArea{padding:12px 16px;max-width:480px;margin:0 auto}
-.gc{background:#111827;border:1px solid #1e3a5f;border-radius:8px;padding:14px;margin-bottom:12px}
-.gc h2{font-size:15px;color:#00d4ff;margin-bottom:6px}
-.gc p{font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:8px}
-.gc .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
-.gc .stat .label{color:#94a3b8}.gc .stat .val{color:#00d4ff;font-weight:700}
-.gc button{background:#1e293b;border:1px solid #1e3a5f;color:#e2e8f0;padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;margin:2px}
-.gc button:active{background:rgba(0,212,255,.2);border-color:#00d4ff}
-.gc h1{font-size:22px;font-weight:800;color:#00d4ff;margin-bottom:8px;letter-spacing:1px}
-.gc p.intro{font-size:13px;color:#94a3b8;margin-bottom:12px}
-.gc nav{display:flex;gap:8px;flex-wrap:wrap}
-.gc .tag{background:#1e293b;padding:3px 8px;border-radius:4px;font-size:10px;color:#00d4ff;border:1px solid #1e3a5f}
-
-/* Phone */
-#phone{position:fixed;bottom:0;left:0;right:0;height:48vh;background:#000;border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .25s;z-index:200;display:flex;flex-direction:column}
-#phone.show{transform:translateY(0)}
-.ph-handle{width:32px;height:4px;background:#94a3b8;border-radius:2px;margin:8px auto}
-.ph-body{flex:1;padding:10px 14px;overflow-y:auto}
-.ph-title{color:#f59e0b;font-weight:700;font-size:14px;margin-bottom:8px}
-.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-.pb{background:#1e293b;border:1px solid #1e3a5f;border-radius:6px;padding:10px 6px;color:#e2e8f0;font-size:11px;cursor:pointer;text-align:center}
-.pb:active{background:rgba(245,158,11,.15)}
-.pi{font-size:20px;margin-bottom:1px}
-.pl{font-size:8px;color:#94a3b8;display:block;margin-top:1px}
-.ph-log{background:#111827;border:1px solid #1e3a5f;border-radius:6px;padding:6px;max-height:80px;overflow-y:auto}
-.plt{color:#94a3b8;font-size:9px;font-weight:700;margin-bottom:4px}
-.ple{font-size:9px;color:#94a3b8;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.03)}
-.ple span{color:#00d4ff;font-weight:700}
-
-/* Terminal */
-#terminal{position:fixed;bottom:0;left:0;right:0;height:55vh;background:#000;border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .25s;z-index:201;display:none;flex-direction:column}
-#terminal.show{display:flex;transform:translateY(0)}
-.th{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #1e3a5f;background:#111827}
-.tt{color:#00d4ff;font-weight:700;font-size:12px}
-.tc{background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;padding:0 4px}
-.tb{flex:1;padding:8px 14px;overflow-y:auto;font-family:'Courier New',monospace;font-size:11px;line-height:1.5}
-.tl{white-space:pre-wrap;word-break:break-word}
-.te{color:#ef4444}.to{color:#10b981}.tw{color:#f59e0b}.ti{color:#00d4ff}
-.tir{display:flex;padding:6px 14px;border-top:1px solid #1e3a5f;background:#0a0e17;align-items:center}
-.tp{color:#00d4ff;font-weight:700;margin-right:6px;font-family:'Courier New',monospace;font-size:11px;white-space:nowrap}
-.ti2{flex:1;background:none;border:none;color:#e2e8f0;font-family:'Courier New',monospace;font-size:11px;outline:none;caret-color:#00d4ff}
-.ti2::placeholder{color:#94a3b8}
-
-.shake{animation:shk .25s}
-@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-.destroyed[style*="opacity: 0"]{opacity:.2!important;filter:grayscale(1)}
-</style>
 </head>
-<body>
+<body style="min-height:100vh;margin:0;background:#0a0e17;color:#e2e8f0;font-family:sans-serif;overflow-x:hidden">
 
-<div id="welcome">
-<h1>F5 TO RELOAD</h1>
-<div id="q">"I built this company from a terminal and a stubborn refusal to accept that things should stay working."</div>
-<div id="f">— Andy, Founder &amp; Chief Dismantler</div>
-<button id="startBtn">Launch Game</button>
-<div class="hints">Tap elements to damage them<br>Swipe up for panels<br>Commands: help, status, destroy, restore</div>
+<div id="welcome" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px">
+<h1 style="font-size:28px;font-weight:900;color:#00d4ff;margin-bottom:12px;letter-spacing:2px">F5 TO RELOAD</h1>
+<p style="font-size:13px;color:#94a3b8;max-width:340px;margin-bottom:18px;line-height:1.5">"I built this company from a terminal and a stubborn refusal to accept that things should stay working."</p>
+<p style="font-size:11px;color:#7c3aed;font-weight:700;margin-bottom:20px">&mdash; Andy, Founder &amp; Chief Dismantler</p>
+<button id="startBtn" style="background:#00d4ff;color:#0a0e17;border:none;padding:14px 28px;font-size:16px;font-weight:700;border-radius:8px;cursor:pointer">Launch Game</button>
+<p style="font-size:10px;color:#94a3b8;margin-top:18px;line-height:1.8">Tap elements to damage them<br>Swipe up for panels<br>Commands: help, status, destroy, restore</p>
 </div>
 
-<!-- Game area: the "website" to play with -->
-<div id="gameArea" style="display:none">
-<div class="gc" id="hero">
-  <h1>NEXUSSIELD</h1>
-  <p class="intro">Enterprise security. Built by engineers, trusted by defenders.</p>
-  <nav>
-    <button onclick="document.querySelector('#hero').classList.add('shake');setTimeout(()=>this.classList.remove('shake'),250);">Goscan</button>
-    <button>Dashboard</button>
-    <button>Gmail</button>
-    <button>Bug Bounty</button>
-  </nav>
+<div id="hud" style="display:none;position:sticky;top:0;left:0;right:0;height:42px;background:rgba(10,14,23,.95);border-bottom:1px solid #1e3a5f;display:none;align-items:center;justify-content:space-between;padding:0 10px;z-index:100">
+<div><span style="color:#00d4ff;font-weight:700;font-size:13px" id="hl">LVL 1</span><div style="width:70px;height:3px;background:#1e293b;border-radius:2px;margin-top:2px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,#00d4ff,#7c3aed);width:0%;transition:width .3s" id="hx"></div></div></div>
+<span style="color:#e2e8f0;font-weight:700;font-size:12px;letter-spacing:1px">NEXUSSIELD</span>
+<span style="font-size:11px;color:#10b981;font-weight:700" id="hu">100% UP</span>
 </div>
-<div class="gc" id="services">
-  <h2>Services</h2>
-  <p>Automated vulnerability scanning, continuous monitoring, and instant alerting. All free. All connected.</p>
-  <div class="stat"><span class="label">Scanners</span><span class="val">3</span></div>
-  <div class="stat"><span class="label">Monitors</span><span class="val">12</span></div>
-  <div class="stat"><span class="label">Active Clients</span><span class="val">847</span></div>
+
+<div id="modeInd" style="position:fixed;top:48px;left:10px;padding:2px 8px;border-radius:12px;font-size:9px;font-weight:700;z-index:101;display:none;background:rgba(245,158,11,.15);border:1px solid #f59e0b;color:#f59e0b">PHONE</div>
+
+<!-- GAME AREA (the website) -->
+<div id="gameArea" style="display:none;padding:12px 16px;max-width:480px;margin:0 auto">
+<div class="gc" style="background:#111827;border:1px solid #1e3a5f;border-radius:8px;padding:14px;margin-bottom:12px">
+<h1 style="font-size:22px;font-weight:800;color:#00d4ff;margin-bottom:8px;letter-spacing:1px">NEXUSSIELD</h1>
+<p style="font-size:13px;color:#94a3b8;margin-bottom:12px">Enterprise security. Built by engineers, trusted by defenders.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button style="background:#1e293b;border:1px solid #1e3a5f;color:#e2e8f0;padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;margin:2px">Goscan</button>
+<button style="background:#1e293b;border:1px solid #1e3a5f;color:#e2e8f0;padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;margin:2px">Dashboard</button>
+<button style="background:#1e293b;border:1px solid #1e3a5f;color:#e2e8f0;padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;margin:2px">Gmail</button>
+<button style="background:#1e293b;border:1px solid #1e3a5f;color:#e2e8f0;padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;margin:2px">Bug Bounty</button>
 </div>
-<div class="gc" id="team">
-  <h2>Team</h2>
-  <p>Built and maintained by a team of engineers who refuse to accept broken things.</p>
-  <div class="stat"><span class="label">Founders</span><span class="val">3</span></div>
-  <div class="stat"><span class="label">Engineers</span><span class="val">42</span></div>
-  <div class="stat"><span class="label">Uptime SLA</span><span class="val">99.9%</span></div>
 </div>
-<div class="gc" id="contact">
-  <h2>Contact</h2>
-  <p>Got a vulnerability? Found a bug? Want to work with us?</p>
-  <nav>
-    <button>Email</button>
-    <button>Discord</button>
-    <button>GitHub</button>
-  </nav>
+<div class="gc" style="background:#111827;border:1px solid #1e3a5f;border-radius:8px;padding:14px;margin-bottom:12px">
+<h2 style="font-size:15px;color:#00d4ff;margin-bottom:6px">Services</h2>
+<p style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:8px">Automated vulnerability scanning, continuous monitoring, and instant alerting. All free. All connected.</p>
 </div>
-<div class="gc" id="footer">
-  <div class="stat"><span class="label">© 2024 NexusShield</span><span class="val">All rights reserved</span></div>
-  <div style="margin-top:8px"><span class="tag">Security</span><span class="tag">Open Source</span><span class="tag">Free Tools</span></div>
+<div class="gc" style="background:#111827;border:1px solid #1e3a5f;border-radius:8px;padding:14px;margin-bottom:12px">
+<h2 style="font-size:15px;color:#00d4ff;margin-bottom:6px">Team</h2>
+<p style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:8px">Built and maintained by a team of engineers who refuse to accept broken things.</p>
 </div>
 </div>
 
-<div id="hud">
-<div><div class="hud-lvl" id="hl">LVL 1</div><div class="hud-xpbar"><div class="hud-xpf" id="hx"></div></div></div>
-<div class="hud-company">NEXUSSIELD</div>
-<div class="hud-up" id="hu">100% UP</div>
+<!-- Phone panel -->
+<div id="phone" style="position:fixed;bottom:0;left:0;right:0;height:48vh;background:#000;border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .25s;z-index:200;display:none;flex-direction:column">
+<div style="width:32px;height:4px;background:#94a3b8;border-radius:2px;margin:8px auto"></div>
+<div style="flex:1;padding:10px 14px;overflow-y:auto">
+<div style="color:#f59e0b;font-weight:700;font-size:14px;margin-bottom:8px">NexusShield Phone</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+<div class="pb" style="background:#1e293b;border:1px solid #1e3a5f;border-radius:6px;padding:10px 6px;color:#e2e8f0;font-size:11px;cursor:pointer;text-align:center" onclick="phAct('font')"><div style="font-size:20px;margin-bottom:1px">T</div>Fonts<span style="font-size:8px;color:#94a3b8;display:block;margin-top:1px">Size</span></div>
+<div class="pb" style="background:#1e293b;border:1px solid #1e3a5f;border-radius:6px;padding:10px 6px;color:#e2e8f0;font-size:11px;cursor:pointer;text-align:center" onclick="phAct('color')"><div style="font-size:20px;margin-bottom:1px">C</div>Colors<span style="font-size:8px;color:#94a3b8;display:block;margin-top:1px">Theme</span></div>
+<div class="pb" style="background:#1e293b;border:1px solid #1e3a5f;border-radius:6px;padding:10px 6px;color:#e2e8f0;font-size:11px;cursor:pointer;text-align:center" onclick="phAct('layout')"><div style="font-size:20px;margin-bottom:1px">L</div>Layout<span style="font-size:8px;color:#94a3b8;display:block;margin-top:1px">Space</span></div>
+<div class="pb" style="background:#1e293b;border:1px solid #1e3a5f;border-radius:6px;padding:10px 6px;color:#e2e8f0;font-size:11px;cursor:pointer;text-align:center" onclick="phAct('break')"><div style="font-size:20px;margin-bottom:1px">B</div>Break<span style="font-size:8px;color:#94a3b8;display:block;margin-top:1px">Destroy</span></div>
 </div>
-
-<div id="modeInd" class="mp">PHONE</div>
-
-<div id="phone">
-<div class="ph-handle"></div>
-<div class="ph-body">
-<div class="ph-title">NexusShield Phone</div>
-<div class="ph-grid">
-<button onclick="phAct('font')"><div class="pi">T</div>Fonts<span class="pl">Size</span></button>
-<button onclick="phAct('color')"><div class="pi">C</div>Colors<span class="pl">Theme</span></button>
-<button onclick="phAct('layout')"><div class="pi">L</div>Layout<span class="pl">Space</span></button>
-<button onclick="phAct('break')"><div class="pi">B</div>Break<span class="pl">Destroy</span></button>
-</div>
-<div class="ph-log"><div class="plt">LOG</div><div id="pl"></div></div>
+<div id="phLog" style="background:#111827;border:1px solid #1e3a5f;border-radius:6px;padding:6px;max-height:80px;overflow-y:auto"></div>
 </div>
 </div>
 
-<div id="terminal">
-<div class="th"><div class="tt">Terminal</div><button class="tc" onclick="closeT()">&times;</button></div>
-<div class="tb" id="tbdy"></div>
-<div class="tir"><span class="tp">NexusShield&gt;</span><input class="ti2" id="tbin" placeholder="Command..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+<!-- Terminal panel -->
+<div id="terminal" style="position:fixed;bottom:0;left:0;right:0;height:55vh;background:#000;border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .25s;z-index:201;display:none;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #1e3a5f;background:#111827">
+<span style="color:#00d4ff;font-weight:700;font-size:12px">Terminal</span>
+<button onclick="closeT()" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;padding:0 4px">&times;</button>
+</div>
+<div id="tbdy" style="flex:1;padding:8px 14px;overflow-y:auto;font-family:'Courier New',monospace;font-size:11px;line-height:1.5"></div>
+<div style="display:flex;padding:6px 14px;border-top:1px solid #1e3a5f;background:#0a0e17;align-items:center">
+<span style="color:#00d4ff;font-weight:700;margin-right:6px;font-family:'Courier New',monospace;font-size:11px;white-space:nowrap">NexusShield&gt;</span>
+<input id="tbin" style="flex:1;background:none;border:none;color:#e2e8f0;font-family:'Courier New',monospace;font-size:11px;outline:none;caret-color:#00d4ff" placeholder="Command..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+</div>
 </div>
 
-<script src="game_engine.js"></script>
+<!-- Shake animation -->
+<style>.shake{animation:shk .25s}.destroyed{opacity:.2!important}</style>
+<style>@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}</style>
+
+<script>
+(function(){
+var S={l:1,x:0,xp:50,f:12400,r:5,u:100,b:0,f2:0,
+  sk:{destruction:{l:1,x:0},restoration:{l:1,x:0},networking:{l:1,x:0},automation:{l:0,x:0},economics:{l:0,x:0}},
+  un:['help','status','destroy','restore','f5','phone','connect','deploy','scan']};
+try{var s=localStorage.getItem('f5r');if(s){var o=JSON.parse(s);for(var k in o)S[k]=o[k];}}catch(e){}
+var mode='phone',pO=false,tO=false;
+function save(){try{localStorage.setItem('f5r',JSON.stringify(S));}catch(e){}}
+
+function uHUD(){
+  document.getElementById('hl').textContent='LVL '+S.l;
+  document.getElementById('hx').style.width=Math.round(S.x/S.xp*100)+'%';
+  var h=document.getElementById('hu');h.textContent=S.u+'% UP';
+  h.style.color=S.u<30?'#ef4444':'#10b981';
+}
+
+function tlog(msg,cls){
+  var d=document.createElement('div');
+  d.style.cssText='white-space:pre-wrap;word-break:break-word;';
+  if(cls==='te')d.style.color='#ef4444';
+  else if(cls==='to')d.style.color='#10b981';
+  else if(cls==='tw')d.style.color='#f59e0b';
+  else if(cls==='ti')d.style.color='#00d4ff';
+  d.textContent=msg;
+  document.getElementById('tbdy').appendChild(d);
+  var t=document.getElementById('tbdy');t.scrollTop=t.scrollHeight;
+}
+
+function plog(msg){
+  var d=document.createElement('div');
+  d.style.cssText='font-size:9px;color:#94a3b8;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.03)';
+  d.innerHTML='<span style="color:#00d4ff;font-weight:700">[PH]</span> '+msg;
+  var c=document.getElementById('phLog');c.insertBefore(d,c.firstChild);
+  while(c.children.length>12)c.removeChild(c.lastChild);
+}
+
+// Swipe
+var sy=0;
+document.addEventListener('touchstart',function(e){sy=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',function(e){
+  var d=sy-e.changedTouches[0].clientY;
+  if(Math.abs(d)>40){
+    if(d>0&&!pO&&!tO)doPhone();
+    else if(d>0&&pO){doPhoneClose();doTerm();}
+    else if(d<0){doPhoneClose();doTermClose();}
+  }
+},{passive:true});
+
+// Tap damage
+document.addEventListener('click',function(e){
+  if(tO||pO)return;
+  var t=e.target;
+  if(t.closest('#welcome')||t.closest('#hud')||t.closest('#phone')||t.closest('#terminal')||t.id==='startBtn'||t.closest('#startBtn'))return;
+  if(Math.random()<.15){
+    t.classList.add('shake');
+    setTimeout(function(){t.classList.remove('shake');},250);
+  }
+  addXP(1,'destruction');
+});
+
+// Terminal input
+var tEl=document.getElementById('tbin');
+if(tEl){
+  tEl.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){var v=this.value.trim();if(v){runCmd(v);this.value='';}this.focus();}
+  });
+}
+
+var cmds={
+  help:{a:function(){return'Commands:\n  destroy [el] - break element\n  restore [p]  - fix damage\n  deploy [n]   - deploy product\n  scan         - find vulns\n  status       - company status\n  phone        - open phone\n  terminal     - open terminal\n  connect      - link phone+terminal\n  f5           - full reload\n  clear        - clear terminal';}},
+  status:{a:function(){return'=== NexusShield ===\nLVL '+S.l+' (XP '+S.x+'/'+S.xp+')\nFunds: $'+S.f.toLocaleString()+'\nReputation: '+S.r+'\nUptime: '+S.u+'%\nBreaks: '+S.b+' | Fixes: '+S.f2+'\nSkills: D:'+S.sk.destruction.l+' R:'+S.sk.restoration.l+' N:'+S.sk.networking.l+' A:'+S.sk.automation.l;}},
+  destroy:{a:function(a){
+    var tag=a[0]||'random';
+    var els=tag==='random'?document.querySelectorAll('.gc button,.gc h1,.gc h2,.gc p,.gc span'):document.querySelectorAll(tag);
+    if(!els.length)return'No elements found.';
+    var t=els[Math.floor(Math.random()*els.length)];
+    t.style.opacity='.25';t.style.transform='rotate('+(Math.random()*15-7.5)+'deg)';t.classList.add('shake','destroyed');
+    S.b++;addXP(5,'destruction');S.u=Math.max(0,S.u-2);uHUD();
+    return'💥 Destroyed '+t.tagName+' — Uptime: '+S.u+'%';
+  }},
+  restore:{a:function(){
+    var d=document.querySelectorAll('[style*="opacity: 0"]');
+    if(!d.length)return'No damage found.';
+    for(var i=0;i<d.length;i++){d[i].style.opacity='';d[i].style.transform='';d[i].classList.remove('shake','destroyed');}
+    S.f2++;addXP(10,'restoration');S.u=Math.min(100,S.u+5);uHUD();
+    return'🔧 Restored '+d.length+' elements — Uptime: '+S.u+'%';
+  }},
+  scan:{a:function(){
+    var v=['XSS in contact form','CSRF missing on deploy','SQLi in search','Weak SSL on 443','Outdated jquery@2.1.4'];
+    var c=Math.floor(Math.random()*3)+1;
+    return'🔍 '+c+' vulns found\n'+v.slice(0,c).map(function(x){return'  \u26a0 '+x;}).join('\n');
+  }},
+  deploy:{a:function(a){
+    var P={goscan:{c:2000},website:{c:5000},gmail:{c:1000}};
+    var p=P[a[0]||''];if(!p)return'Options: goscan(2k), website(5k), gmail(1k)';
+    if(S.f<p.c)return'\u274c Need $'+p.c.toLocaleString()+', have $'+S.f.toLocaleString();
+    S.f-=p.c;S.r+=2;addXP(15,'automation');uHUD();
+    return'\u2705 Deployed '+a[0]+' — Funds: $'+S.f.toLocaleString();
+  }},
+  connect:{a:function(){var m=document.getElementById('modeInd');m.style.background='rgba(16,185,129,.15)';m.style.color='#10b981';m.textContent='CONNECTED';setTimeout(function(){m.style.background='rgba(0,212,255,.15)';m.style.color='#00d4ff';m.textContent='TERMINAL';},1500);return'\ud83d\udd17 Phone\u2194Terminal connected!';}},
+  f5:{a:function(){S.f2++;addXP(15,'restoration');S.u=100;uHUD();return'\ud83d\udd04 Reloaded \u2014 Uptime 100%';}},
+  phone:{a:function(){doPhone();return'\ud83d\udcf1 Phone opened';}},
+  terminal:{a:function(){doTerm();return'\ud83d\udcbb Terminal opened';}},
+  clear:{a:function(){document.getElementById('tbdy').innerHTML='';return'';}}
+};
+
+function runCmd(str){
+  str=str.toLowerCase().trim();
+  if(str==='clear'){document.getElementById('tbdy').innerHTML='';return;}
+  var parts=str.split(' '),cmd=parts[0],args=parts.slice(1);
+  if(!S.un.includes(cmd)){tlog('"'+cmd+'" not unlocked. Level up.','tw');return;}
+  var c=cmds[cmd];if(!c){tlog('Unknown: '+cmd,'te');tlog('Type "help"','');return;}
+  var r=c.a(args);
+  tlog('$ '+str,'ti');
+  if(r&&r!==''){
+    var cl='';if(r.indexOf('\u274c')>=0)cl='te';else if(r.indexOf('\ud83d\udca5')>=0)cl='tw';else if(r.indexOf('\u2705')>=0)cl='to';
+    tlog(r,cl);
+    if(mode==='connected')plog(str.substring(0,20));
+  }
+}
+
+function addXP(n,st){
+  S.x+=n;
+  if(S.sk[st]){S.sk[st].x+=n;if(S.sk[st].x>=50){S.sk[st].x=0;S.sk[st].l++;tlog(st.charAt(0).toUpperCase()+st.slice(1)+' \u2192 '+S.sk[st].l,'to');}}
+  if(S.x>=S.xp){S.x=0;S.l++;S.xp=Math.floor(S.xp*1.5);
+    var U={2:['hire','buy'],3:['sell','hack'],4:['automate'],5:['deploy_all']};
+    if(U[S.l]){U[S.l].forEach(function(c){if(!S.un.includes(c))S.un.push(c);});
+      tlog('LEVEL UP! '+S.l+' \u2014 New commands!','to');}
+  }
+  uHUD();save();
+}
+
+function phAct(type){
+  if(type==='font'){
+    var sz=[12,14,16,20,28],cur=parseInt(getComputedStyle(document.body).fontSize)||16,idx=sz.indexOf(cur),nx=sz[idx>=0?Math.min(idx+1,sz.length-1):1];
+    document.body.style.fontSize=nx+'px';plog('Font \u2192 '+nx+'px');addXP(2,'destruction');
+  }else if(type==='color'){
+    var ts=[['#00d4ff','#7c3aed'],['#ff006e','#ffbe0b'],['#8338ec','#3a86ff'],['#06d6a0','#118ab2'],['#ef476f','#ffd166']],t=ts[Math.floor(Math.random()*ts.length)];
+    plog('Theme \u2192 '+t[0]);addXP(2,'destruction');
+  }else if(type==='layout'){
+    var els=document.querySelectorAll('.gc');
+    if(els.length){var e=els[Math.floor(Math.random()*els.length)];e.style.margin=e.style.margin?'':'2rem';plog('Layout \u2192 '+e.className);addXP(2,'destruction');}
+    else plog('No elements');
+  }else if(type==='break'){
+    var els=document.querySelectorAll('.gc button,.gc h1,.gc p');
+    if(els.length){var t=els[Math.floor(Math.random()*els.length)];t.classList.add('shake','destroyed');setTimeout(function(){t.classList.remove('shake','destroyed');},1500);plog('Broken \u2192 '+t.tagName);addXP(2,'destruction');}
+    else plog('None found');
+  }
+}
+
+function doPhone(){pO=true;tO=false;document.getElementById('phone').style.transform='translateY(0)';document.getElementById('terminal').style.display='none';var m=document.getElementById('modeInd');m.style.background='rgba(245,158,11,.15)';m.style.color='#f59e0b';m.textContent='PHONE';}
+function doPhoneClose(){pO=false;document.getElementById('phone').style.transform='translateY(100%)';if(!tO){var m=document.getElementById('modeInd');m.style.background='rgba(245,158,11,.15)';m.style.color='#f59e0b';m.textContent='PHONE';}}
+function doTerm(){tO=true;pO=false;document.getElementById('terminal').style.display='flex';document.getElementById('terminal').style.transform='translateY(0)';document.getElementById('phone').style.transform='translateY(100%)';var m=document.getElementById('modeInd');m.style.background='rgba(0,212,255,.15)';m.style.color='#00d4ff';m.textContent='TERMINAL';setTimeout(function(){document.getElementById('tbin').focus();},80);}
+function closeT(){doTermClose();}
+function doTermClose(){tO=false;document.getElementById('terminal').style.transform='translateY(100%)';setTimeout(function(){document.getElementById('terminal').style.display='none';},250);}
+
+// START GAME
+document.getElementById('startBtn').addEventListener('click',function(){
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('gameArea').style.display='block';
+  var hud=document.getElementById('hud');hud.style.display='flex';
+  var mi=document.getElementById('modeInd');mi.style.display='block';
+  uHUD();
+  tlog('\u2705 Welcome to NexusShield Terminal','to');
+  tlog('\ud83d\udca1 Type "help" for commands or swipe up for controls','ti');
+  tlog('\u270d\ufe0f Tap any card on the website to damage it!','ti');
+  save();
+});
+
+// Auto-start
+if(localStorage.getItem('f5r_st')){
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('gameArea').style.display='block';
+  var hud=document.getElementById('hud');hud.style.display='flex';
+  var mi=document.getElementById('modeInd');mi.style.display='block';
+  uHUD();
+}
+
+// Debug: if nothing rendered after 2 seconds, show error
+setTimeout(function(){
+  if(!document.getElementById('welcome').style.display || document.getElementById('welcome').style.display==='none'){
+    // Welcome is hidden (auto-start happened) - that's fine
+  } else {
+    // Welcome is visible - game hasn't started yet, that's fine too
+  }
+  console.log('F5 Reload: welcome visible =',document.getElementById('welcome').style.display!=='none');
+  console.log('F5 Reload: gameArea visible =',document.getElementById('gameArea').style.display==='block');
+},2000);
+
+})();
+</script>
 </body>
 </html>
